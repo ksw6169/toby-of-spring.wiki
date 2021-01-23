@@ -57,9 +57,11 @@
 ## 기타
 - 인터페이스를 구현할 때 사용하지 않을 메소드라면 `UnsupportedOperationException`을 던지도록 만드는 편이 좋다. 그냥 빈 채로 두거나 null을 리턴하게 해도 문제는 없으나, 실수로 사용될 위험이 있으므로 `UnsupportedOperationException`을 던지게 해서 지원하지 않는 기능이라는 예외가 발생하도록 만들어라.
 
+---
+
 <br>
 
-## 프록시와 프록시 패턴, 데코레이터 패턴
+## 프록시, 타깃, 프록시 패턴, 데코레이터 패턴
 <p align="center"><img src="https://github.com/ksw6169/toby-of-spring/blob/main/image/homework/hw%236/homework%236_1.png"></p>
 
 <br>
@@ -122,14 +124,14 @@
 ## Dynamic Proxy의 동작 방식
 <p align="center"><img src="https://github.com/ksw6169/toby-of-spring/blob/main/image/homework/hw%236/homework%236_3.png"></p>
 
-- 1. 런타임 시 클라이언트가 프록시 생성을 요청한다.
-- 2. 프록시 팩토리에 의해 프록시 객체를 생성한다.
-- 3. 클라이언트가 프록시를 통해 메소드를 호출한다.
-- 4. 다이내믹 프록시 오브젝트는 클라이언트의 모든 요청을 리플렉션 정보로 변환해서 `InvocationHandler` 구현체의 `invoke()` 메소드로 전달한다.
-- 5. `InvocationHandler` 구현체에 설정한 코드를 수행하고, 타깃에 위임한다.
-- 6. 타깃의 기능이 수행되고 결과를 return 한다.
+(1) 런타임 시 클라이언트가 프록시 생성을 요청한다.
+(2) 프록시 팩토리에 의해 프록시 객체를 생성한다.
+(3) 클라이언트가 프록시를 통해 메소드를 호출한다.
+(4) 다이내믹 프록시 오브젝트는 클라이언트의 모든 요청을 리플렉션 정보로 변환해서 `InvocationHandler` 구현체의 `invoke()` 메소드로 전달한다.
+(5) `InvocationHandler` 구현체에 설정한 코드를 수행하고, 타깃에 위임한다.
+(6) 타깃의 기능이 수행되고 결과를 return 한다.
 
-→ 타깃 호출 전에 `InvocationHandler` 에서 부가 기능을 수행하므로 `InvocationHandler` 를 하나의 Proxy라고 봐도 무방할 것 같다.
+→ 타깃 호출 전에 `InvocationHandler` 에서 부가 기능을 수행하므로 `InvocationHandler` 를 하나의 Proxy라고 봐도 무방해보임
 
 <br>
 
@@ -181,6 +183,8 @@ Hello proxiedHello = (Hello) Proxy.newProxyInstance(
 
 - Dynamic Proxy를 적용하면 타깃 인터페이스의 모든 메소드 요청이 하나의 메소드로 집중되므로 중복되는 기능을 효과적으로 제공할 수 있다.
 
+<br>
+
 ## FactoryBean
 - Dynamic proxy는 Proxy 클래스의 `newProxyInstance()` 라는 static factory 메소드를 통해서만 만들 수 있고, 내부적으로 다이내믹하게 생성되는 구조이기 때문에 일반적인 스프링의 빈으로는 등록할 방법이 없다.
 - 스프링은 클래스 정보를 가지고 디폴트 생성자를 통해 오브젝트를 만드는 방법 외에도 빈을 만들 수 있는 여러가지 방법을 제공한다. 대표적으로 `FactoryBean` 을 이용한 빈 생성 방법을 들 수 있다. 팩토리 빈이란 스프링을 대신해서 오브젝트의 생성로직을 담당하도록 만들어진 특별한 빈을 말한다.
@@ -205,9 +209,7 @@ public interface FactoryBean<T> {
 }
 ```
 
-- `FactoryBean` 인터페이스를 구현한 클래스를 스프링의 빈으로 등록하면 팩토리 빈으로 동작한다.  Spring은 `FactoryBean` 인터페이스를 구현한 클래스가 빈의 클래스로 지정되면 팩토리 빈 클래스의 오브젝트의 `getObject()` 메소드를 이용해 오브젝트를 가져오고 이를 빈 오브젝트로 사용한다. 빈의 클래스로 등록된 팩토리 빈은 빈 오브젝트를 생성하는 과정에서만 사용할 뿐이다.
-
-→ XML Configuration 방식으로만 가능하며, Java Based Configuration은 링크와 같은 방식으로 사용해야 한다. ([https://www.baeldung.com/spring-factorybean](https://www.baeldung.com/spring-factorybean))
+- `FactoryBean` 인터페이스를 구현한 클래스를 스프링의 빈으로 등록하면 팩토리 빈으로 동작한다.  Spring은 `FactoryBean` 인터페이스를 구현한 클래스가 빈의 클래스로 지정되면 팩토리 빈 클래스의 오브젝트의 `getObject()` 메소드를 이용해 오브젝트를 가져오고 이를 빈 오브젝트로 사용한다. 빈의 클래스로 등록된 팩토리 빈은 빈 오브젝트를 생성하는 과정에서만 사용할 뿐이다. → XML Configuration 방식으로만 가능하며, Java Based Configuration은 링크와 같은 방식으로 사용해야 한다. ([https://www.baeldung.com/spring-factorybean](https://www.baeldung.com/spring-factorybean))
 
 <br>
 
