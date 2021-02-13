@@ -53,6 +53,8 @@ public @interface Transactional {
 - `TransactionInterceptor` 는 메소드 이름 패턴을 통해 부여되는 일괄적인 트랜잭션 속성 정보 대신에 `@Transactional` 애노테이션 엘리먼트의 트랜잭션 속성을 가져오는 `AnnotationTransactionAttributeSource` 를 사용한다.
 - `@Transactional` 은 메소드마다 다르게 설정할 수도 있으므로 매우 유연한 트랜잭션 속성 설정이 가능하다.
 
+<br>
+
 ## 대체(fallback) 정책
 - 스프링은 `@Transactional` 을 적용할 때 4단계의 대체(fallback) 정책을 이용해 트랜잭션을 적용 한다. 타깃 메소드 - 타깃 클래스 - 선언 메소드 - 선언 타입(클래스, 인터페이스)의 순서로 `@Transactional` 이 적용됐는지 차례로 확인하고, 가장 먼저 발견되는 속성정보를 사용한다.
 - 가장 먼저 타깃 메소드에 `@Transactional` 이 있는지 확인하고, 있다면 이를 속성으로 사용한다. 그리고 없으면 다음 대체 후보인 타깃 클래스에 부여된 `@Transactional` 을 확인한다. 이런 식으로 메소드가 선언된 타입까지 단계적으로 확인해서 발견되면 적용하고, 발견되지 않으면 해당 메소드는 트랜잭션 적용 대상이 아니라고 판단한다.
