@@ -657,14 +657,14 @@ public @interface Transactional {
  */
 [4]
 public interface Service {
-  [3]
-  void method1();
+    [3]
+    void method1();
 }
 
 [2]
 public class ServiceImpl implements Service {
-  [1]
-  public void method1() { }
+    [1]
+    public void method1() { }
 }
 ```
 
@@ -678,18 +678,18 @@ public class ServiceImpl implements Service {
  */
 @Transactional
 public interface UserService {
-	// @Transactional이 없으므로 대체 정책에 따라 타입 레벨에 부여된 디폴트 속성이 적용된다. 
-	void add(User user);
-	void deleteAll();
-	void update(User user);
-	void upgradeLevels();
+    // @Transactional이 없으므로 대체 정책에 따라 타입 레벨에 부여된 디폴트 속성이 적용된다. 
+    void add(User user);
+    void deleteAll();
+    void update(User user);
+    void upgradeLevels();
 
-	@Transactional(readOnly=true)
-	User get(String id);
+    @Transactional(readOnly=true)
+    User get(String id);
 	
-	// 같은 트랜잭션 속성을 가졌어도 메소드 레벨에 부여될 때는 메소드마다 반복될 수밖에 없다.
-	@Transactional(readOnly=true)
-	List<User> getAll();
+    // 같은 트랜잭션 속성을 가졌어도 메소드 레벨에 부여될 때는 메소드마다 반복될 수밖에 없다.
+    @Transactional(readOnly=true)
+    List<User> getAll();
 }
 ```
 
@@ -728,11 +728,11 @@ private PlatformTransactionManager transactionManager;
  */
 @Test
 void transactionSync() {
-	DefaultTransactionDefinition txDefinition = new DefaultTransactionDefinition();
-	txDefinition.setReadOnly(true);
-	TransactionStatus txStatus = transactionManager.getTransaction(txDefinition);
+    DefaultTransactionDefinition txDefinition = new DefaultTransactionDefinition();
+    txDefinition.setReadOnly(true);
+    TransactionStatus txStatus = transactionManager.getTransaction(txDefinition);
 
-	userDao.deleteAll();
+    userDao.deleteAll();
 }
 
 /**
@@ -740,25 +740,25 @@ void transactionSync() {
  */
 @Test
 void transactionRollback() {
-	userDao.deleteAll();
-  assertEquals(0, userDao.getCount());
+    userDao.deleteAll();
+    assertEquals(0, userDao.getCount());
 
-  // 트랜잭션 정의는 기본 값을 사용한다.
-  DefaultTransactionDefinition txDefinition = new DefaultTransactionDefinition();
+    // 트랜잭션 정의는 기본 값을 사용한다.
+    DefaultTransactionDefinition txDefinition = new DefaultTransactionDefinition();
 
-  // 트랜잭션 매니저에게 트랜잭션을 요청한다. 기존에 시작된 트랜잭션이 없으니 새로운 트랜잭션을 시작시키고 트랜잭션 정보를 돌려준다.
-  // 동시에 만들어진 트랜잭션을 다른 곳에서도 사용할 수 있도록 동기화한다.
-  TransactionStatus txStatus = transactionManager.getTransaction(txDefinition);
+    // 트랜잭션 매니저에게 트랜잭션을 요청한다. 기존에 시작된 트랜잭션이 없으니 새로운 트랜잭션을 시작시키고 트랜잭션 정보를 돌려준다.
+    // 동시에 만들어진 트랜잭션을 다른 곳에서도 사용할 수 있도록 동기화한다.
+    TransactionStatus txStatus = transactionManager.getTransaction(txDefinition);
 
-  userService.add(users.get(0));
-  userService.add(users.get(1));
-  assertEquals(2, userDao.getCount());
+    userService.add(users.get(0));
+    userService.add(users.get(1));
+    assertEquals(2, userDao.getCount());
 
-  // 강제로 롤백한다 트랜잭션 시작 전 상태로 돌아가야 한다.
-  transactionManager.rollback(txStatus);
+    // 강제로 롤백한다 트랜잭션 시작 전 상태로 돌아가야 한다.
+    transactionManager.rollback(txStatus);
 
-  // add()의 작업이 취소되고 트랜잭션 시작 이전의 상태임을 확인할 수 있다.
-  assertEquals(0, userDao.getCount());
+    // add()의 작업이 취소되고 트랜잭션 시작 이전의 상태임을 확인할 수 있다.
+    assertEquals(0, userDao.getCount());
 }
 ```
 
@@ -768,19 +768,19 @@ void transactionRollback() {
 ```java
 @Test
 void transactionSync() {
-  DefaultTransactionDefinition txDefinition = new DefaultTransactionDefinition();
-	TransactionStatus txStatus = transactionManager.getTransaction(txDefinition);
+    DefaultTransactionDefinition txDefinition = new DefaultTransactionDefinition();
+  	  TransactionStatus txStatus = transactionManager.getTransaction(txDefinition);
 
-  try {
-	  // 테스트 코드 상의 모든 작업을 하나의 트랜잭션으로 통합한다.
-    userDao.deleteAll();
-    userDao.add(users.get(0));
-    userDao.add(users.get(1));
-  } finally {
-	  // 테스트 결과가 어떻든 상관없이 테스트가 끝나면 무조건 롤백한다. 
-    // 테스트 중에 발생했던 DB의 변경 사항은 모두 이전 상태로 복구한다.
-    transactionManager.rollback(txStatus);
-  }
+    try {
+	// 테스트 코드 상의 모든 작업을 하나의 트랜잭션으로 통합한다.
+        userDao.deleteAll();
+        userDao.add(users.get(0));
+        userDao.add(users.get(1));
+    } finally {
+	// 테스트 결과가 어떻든 상관없이 테스트가 끝나면 무조건 롤백한다. 
+        // 테스트 중에 발생했던 DB의 변경 사항은 모두 이전 상태로 복구한다.
+        transactionManager.rollback(txStatus);
+    }
 }
 ```
 
@@ -796,9 +796,9 @@ void transactionSync() {
 @Test
 @Transactional
 public void transactionSync() {
-	userService.deleteAll();
-	userService.add(users.get(0));
-	userService.add(users.get(1));
+    userService.deleteAll();
+    userService.add(users.get(0));
+    userService.add(users.get(1));
 }
 ```
 
@@ -819,10 +819,10 @@ public void transactionSync() {
 @TransactionConfiguration(defaultRollback=false)
 public class UserServiceTest {
 	
-  // 테스트 메소드 중에서 롤백을 적용하고 싶은 메소드에만 @Rollback 사용
-  @Test
-	@Rollback
-	public void add() throws SQLException { ... }
+    // 테스트 메소드 중에서 롤백을 적용하고 싶은 메소드에만 @Rollback 사용
+    @Test
+    @Rollback
+    public void add() throws SQLException { ... }
 }
 ```
 
